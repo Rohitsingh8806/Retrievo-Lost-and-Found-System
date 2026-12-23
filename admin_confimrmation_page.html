@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RETRIVO | Administration Building Handover</title>
+<style>
+body{margin:0;font-family:Poppins,Arial,sans-serif;background:linear-gradient(135deg,#e0f2fe,#f5e0ff);color:#1f2937;min-height:100vh}
+header{background:#fff;padding:22px;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.1)}
+h1{margin:0;color:#4f46e5;font-size:28px} header p{margin:7px 0 0;color:#64748b}
+.location{max-width:1050px;margin:22px auto 0;background:#eef2ff;border-left:6px solid #4f46e5;padding:16px 20px;border-radius:12px;box-sizing:border-box}
+.container{width:92%;max-width:1050px;margin:18px auto 30px;background:#fff;border-radius:16px;padding:22px;box-shadow:0 10px 25px rgba(0,0,0,.1);box-sizing:border-box}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}.toolbar button{border:0;border-radius:8px;padding:10px 16px;background:#4f46e5;color:#fff;cursor:pointer}.toolbar button:hover{background:#4338ca}
+.card{border:1px solid #e5e7eb;border-radius:13px;padding:18px;margin-top:16px;background:#fafafa}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.label{font-size:12px;color:#64748b}.value{font-weight:600;margin-top:3px}.score{color:#16a34a;font-weight:700}.actions{margin-top:15px;display:flex;gap:10px;flex-wrap:wrap}.handover{background:#16a34a;color:#fff;border:0;border-radius:8px;padding:10px 14px;cursor:pointer}.handover:hover{background:#15803d}.note{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box}.empty{text-align:center;padding:35px;color:#64748b}.warning{color:#b45309;font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<header><h1>RETRIVO Administration Handover</h1><p>Admin verification and physical item return portal</p></header>
+<div class="location"><b>📍 Official Handover Location:</b> Administration Building – Lost & Found Desk<br><span class="warning">The admin must physically verify the claimant's identity document before handing over the matched item.</span></div>
+<div class="container">
+<div class="toolbar"><div><b>Items Ready for Handover</b><div style="font-size:13px;color:#64748b">AI-matched claims waiting for admin handover</div></div><button onclick="loadClaims()">Refresh Claims</button></div>
+<div id="claims"><div class="empty">Loading claims...</div></div>
+</div>
+<script>
+const API_BASE='http://localhost:3000/api';
+async function loadClaims(){
+ const box=document.getElementById('claims'); box.innerHTML='<div class="empty">Loading claims...</div>';
+ try{const res=await fetch(`${API_BASE}/claims/admin/handover-pending`);const claims=await res.json();if(!res.ok)throw new Error(claims.error||'Could not load claims');
+ if(!claims.length){box.innerHTML='<div class="empty">No items are currently waiting for handover.</div>';return;}
+ box.innerHTML=claims.map(c=>{const item=c.item||{};return `<div class="card">
+ <div class="grid">
+ <div><div class="label">Item</div><div class="value">${esc(item.name||'Unknown')}</div></div>
+ <div><div class="label">Claimant</div><div class="value">${esc(c.claimerName)}</div></div>
+ <div><div class="label">Claimant Type</div><div class="value">${esc((c.claimantType||'student').toUpperCase())}</div></div>
+ <div><div class="label">Identity</div><div class="value">${esc(c.identityLabel||'Identity Document')}: ${esc(c.identityNumber||c.claimerRegNo)}</div></div>
+ <div><div class="label">AI Image Similarity</div><div class="value score">${c.imageSimilarity==null?'Not available':c.imageSimilarity+'%'}</div></div>
+ <div><div class="label">Verification Score</div><div class="value score">${c.verificationScore||0}%</div></div>
+ </div>
+ <p><b>Handover location:</b> Administration Building – Lost & Found Desk</p>
+ <div class="actions"><input class="note" id="note-${c._id}" placeholder="Optional admin handover note"><button class="handover" onclick="handover('${c._id}')">HAND OVER ITEM</button></div>
+ <div class="warning">By clicking HAND OVER ITEM, admin confirms the identity document was checked and the physical item was given to the claimant.</div>
+ </div>`}).join('');
+ }catch(e){box.innerHTML=`<div class="empty">${esc(e.message)}<br>Make sure the RETRIVO backend is running.</div>`}
+}
+async function handover(id){
+ const adminName=prompt('Enter admin name:','RETRIVO Administrator');if(!adminName)return;
+ if(!confirm('Confirm that you checked the claimant identity document and physically handed over the item at the Administration Building – Lost & Found Desk?'))return;
+ const note=document.getElementById('note-'+id)?.value||'';
+ try{const res=await fetch(`${API_BASE}/claims/${id}/handover`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminName,idVerified:true,handoverNote:note})});const data=await res.json();if(!res.ok)throw new Error(data.error||'Handover failed');alert('✅ Item handed over successfully. Status is now RETURNED.');loadClaims();}catch(e){alert('❌ '+e.message)}
+}
+function esc(v){return String(v??'').replace(/[&<>'"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[m]))}
+loadClaims();
+</script>
+</body></html>

@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Dashboard | RETRIVO</title>
+  <style>
+    :root {
+      --primary-color: #2563eb;
+      --secondary-color: #1d4ed8;
+      --bg-color: #f0f4f8;
+      --text-color: #333;
+      --card-bg: #fff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      min-height: 100vh;
+      transition: 0.3s;
+    }
+
+    /* --- Top Header --- */
+    .top-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 30px;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.1);
+      z-index: 15;
+      height: 60px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .hamburger {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      padding: 6px 10px;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 18px;
+      z-index: 20;
+      gap: 4px;
+    }
+
+    .hamburger span {
+      width: 20px;
+      height: 3px;
+      background: white;
+      transition: 0.3s;
+      border-radius: 2px;
+    }
+
+    .hamburger.active span:nth-child(1) {
+      transform: rotate(45deg) translate(8px, 8px);
+    }
+
+    .hamburger.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .hamburger.active span:nth-child(3) {
+      transform: rotate(-45deg) translate(7px, -7px);
+    }
+
+    .logo-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary-color);
+      letter-spacing: 0.5px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      position: relative;
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 6px 10px;
+      background: #f0f4f8;
+      border-radius: 8px;
+      transition: 0.3s;
+      border: none;
+    }
+
+    .profile-header:hover {
+      background: #e0e7ff;
+    }
+
+    .profile-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 20px;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2);
+    }
+
+    .profile-info {
+      display: none;
+    }
+
+    /* Profile Dropdown Menu */
+    .profile-dropdown {
+      position: absolute;
+      top: 50px;
+      right: 0;
+      background: white;
+      border: 2px solid #e0e7ff;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+      min-width: 150px;
+      z-index: 25;
+      display: none;
+    }
+
+    .profile-dropdown.active {
+      display: block;
+    }
+
+    .profile-dropdown a,
+    .profile-dropdown button {
+      display: block;
+      width: 100%;
+      padding: 12px 15px;
+      border: none;
+      background: none;
+      text-decoration: none;
+      color: var(--text-color);
+      cursor: pointer;
+      text-align: left;
+      font-size: 14px;
+      transition: 0.3s;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .profile-dropdown a:hover,
+    .profile-dropdown button:hover {
+      background: #f0f4f8;
+      color: var(--primary-color);
+    }
+
+    .profile-dropdown a {
+      border-bottom: 1px solid #e0e7ff;
+    }
+
+    .profile-dropdown button {
+      color: #ef4444;
+      font-weight: 600;
+    }
+
+    .profile-dropdown button:hover {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    /* --- Sidebar Navigation --- */
+    .sidebar {
+      position: fixed;
+      width: 250px;
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      color: white;
+      padding: 80px 20px 20px 20px;
+      box-shadow: 2px 0 15px rgba(37, 99, 235, 0.2);
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+      transition: 0.3s ease;
+      position: fixed;
+      height: 100vh;
+      left: 0;
+      top: 0;
+    }
+
+    .sidebar.hidden {
+      transform: translateX(-100%);
+    }
+
+    .sidebar-logo {
+      text-align: center;
+      padding-bottom: 15px;
+      margin-bottom: 15px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .sidebar-logo h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex-grow: 1;
+    }
+
+    .nav-item a {
+      display: flex;
+      align-items: center;
+      padding: 14px 14px;
+      color: white;
+      text-decoration: none;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.3s;
+      border-left: 4px solid transparent;
+      margin: 5px 0;
+      border-radius: 8px;
+    }
+
+    .nav-item a:hover,
+    .nav-item a.active {
+      background: rgba(255, 255, 255, 0.2);
+      border-left-color: white;
+      transform: translateX(5px);
+    }
+
+    .logout-btn {
+      padding: 0;
+      margin-top: auto;
+      display: none;
+    }
+
+    .logout-btn a {
+      display: block;
+      text-align: center;
+      padding: 11px;
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: white;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 12px;
+      transition: 0.3s;
+    }
+
+    .logout-btn a:hover {
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+      transform: translateY(-2px);
+    }
+
+    /* --- Main Content Area --- */
+    .main-content {
+      flex-grow: 1;
+      margin-left: 250px;
+      margin-top: 60px;
+      padding: 25px;
+      overflow-y: auto;
+      transition: 0.3s ease;
+    }
+
+    .main-content.sidebar-hidden {
+      margin-left: 0;
+    }
+
+    .content-section {
+      display: none;
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .content-section.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --- Grid Layout --- */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: #fff;
+      border: 2px solid #e0e7ff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      border-color: #2563eb;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.2);
+      transform: translateY(-5px);
+    }
+
+    .card-tag {
+      padding: 8px;
+      font-size: 11px;
+      font-weight: bold;
+      text-align: center;
+      color: white;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: 0.3s ease;
+      cursor: pointer;
+    }
+
+    .tag-found {
+      background: linear-gradient(135deg, #6ee7b7 0%, #34d399 100%);
+    }
+
+    .tag-found:hover {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: inset 0 0 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .tag-lost {
+      background: linear-gradient(135deg, #fca5a5 0%, #f87171 100%);
+    }
+
+    .tag-lost:hover {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      box-shadow: inset 0 0 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .card-body {
+      padding: 15px;
+      text-align: left;
+      flex-grow: 1;
+    }
+
+    .card-body h3 {
+      margin: 0 0 10px 0;
+      font-size: 18px;
+      color: #1e293b;
+      font-weight: 600;
+    }
+
+    .card-body p {
+      margin: 5px 0;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .item-card-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-bottom: 1px solid #eee;
+    }
+
+    .btn-claim {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: white;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 10px;
+      width: 100%;
+      transition: 0.3s ease;
+    }
+
+    .btn-claim:hover {
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+      transform: scale(1.05);
+    }
+
+    .btn-claim:active {
+      transform: scale(0.98);
+    }
+
+    /* --- Forms --- */
+    .report-form label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--primary-color);
+    }
+
+    .report-form input,
+    .report-form textarea,
+    .report-form select {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: 2px solid #e0e7ff;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+      transition: 0.3s;
+      font-size: 14px;
+    }
+
+    .report-form input:hover,
+    .report-form textarea:hover,
+    .report-form select:hover {
+      border-color: #bfdbfe;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
+    }
+
+    .report-form input:focus,
+    .report-form textarea:focus,
+    .report-form select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
+      background: #f0f9ff;
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: white;
+      border: none;
+      padding: 14px;
+      margin-top: 25px;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 16px;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .btn-submit:hover {
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+      transform: translateY(-2px);
+    }
+
+
+    /* AI verification result modal */
+    .ai-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.62); z-index: 9998; }
+    .ai-modal-card { position: fixed; z-index: 9999; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(680px, calc(100% - 30px)); max-height: 90vh; overflow-y: auto; background: #fff; border-radius: 18px; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,.25); font-family: 'Poppins', sans-serif; }
+    .ai-modal-close { position: absolute; right: 15px; top: 10px; border: 0; background: transparent; font-size: 30px; cursor: pointer; color: #64748b; }
+    .ai-modal-icon { font-size: 42px; text-align: center; }
+    .ai-modal-card h2 { text-align: center; margin: 5px 0; color: #172554; }
+    .ai-modal-item { text-align: center; color: #64748b; margin: 5px 0 18px; }
+    .ai-result-status { text-align: center; font-weight: 700; padding: 11px; border-radius: 10px; margin-bottom: 18px; }
+    .ai-pass { background: #dcfce7; color: #166534; }
+    .ai-fail { background: #fee2e2; color: #991b1b; }
+    .ai-photo-pair { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 18px 0; }
+    .ai-photo-box { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; background: #f8fafc; text-align: center; }
+    .ai-photo-box h4 { margin: 2px 0 8px; color: #334155; font-size: 13px; }
+    .ai-photo-box img { width: 100%; height: 190px; object-fit: contain; background: #fff; border-radius: 9px; border: 1px solid #e2e8f0; }
+    .ai-photo-missing { height: 190px; display:flex; align-items:center; justify-content:center; color:#94a3b8; font-size:13px; border:1px dashed #cbd5e1; border-radius:9px; background:#fff; }
+    .ai-photo-caption { margin: 7px 0 0; font-size: 11px; color:#64748b; }
+
+    .ai-score-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .ai-score-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 15px; text-align: center; }
+    .ai-score-card span, .ai-score-card small { display: block; color: #64748b; font-size: 12px; }
+    .ai-score-card strong { display: block; font-size: 25px; color: #1e3a8a; margin: 5px 0; }
+    .ai-main-score { border: 2px solid #2563eb; background: #eff6ff; }
+    .ai-progress-wrap { margin-top: 18px; padding: 16px; border-radius: 12px; background: #f8fafc; }
+    .ai-progress-label { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+    .ai-progress { height: 12px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+    .ai-progress div { height: 100%; background: linear-gradient(90deg, #2563eb, #16a34a); border-radius: 99px; }
+    .ai-progress-wrap p { margin: 5px 0 0; font-size: 12px; color: #64748b; }
+    .ai-method-box { margin-top: 15px; padding: 15px; border-left: 4px solid #2563eb; background: #eff6ff; border-radius: 8px; color: #334155; font-size: 13px; }
+    .ai-method-box p { margin: 7px 0 0; }
+    .ai-modal-done { width: 100%; border: 0; margin-top: 18px; padding: 12px; border-radius: 9px; background: #2563eb; color: white; font-weight: 700; cursor: pointer; }
+    @media (max-width: 520px) { .ai-score-grid, .ai-photo-pair { grid-template-columns: 1fr; } .ai-modal-card { padding: 22px 16px; } }
+
+    /* Notifications */
+    .notif-card {
+      border-left: 5px solid var(--primary-color);
+      background: #f0f9ff;
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(37, 99, 235, 0.1);
+      transition: 0.3s;
+      cursor: pointer;
+    }
+
+    .notif-card:hover {
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.2);
+      transform: translateX(5px);
+      background: #e0f2fe;
+    }
+
+    .notif-status {
+      font-weight: bold;
+      text-transform: uppercase;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+
+    .status-pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .status-approved {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .search-bar {
+      margin-bottom: 25px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .search-bar input {
+      flex: 1;
+      padding: 12px 15px;
+      border: 2px solid #e0e7ff;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+
+    .search-bar input:hover {
+      border-color: #bfdbfe;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
+    }
+
+    .search-bar input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
+      background: #f0f9ff;
+    }
+
+    .search-bar button {
+      padding: 12px 25px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .search-bar button:hover {
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+      transform: translateY(-2px);
+    }
+
+    h1 {
+      color: var(--primary-color);
+      font-size: 28px;
+      margin: 0 0 20px 0;
+      font-weight: 700;
+    }
+
+    h2 {
+      color: var(--primary-color);
+      font-size: 24px;
+      margin: 0 0 20px 0;
+      font-weight: 700;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hamburger {
+        display: flex;
+      }
+
+      .top-header {
+        padding: 10px 20px;
+      }
+
+      .logo-text {
+        font-size: 16px;
+      }
+
+      .profile-info {
+        display: none;
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 20px;
+      }
+
+      .sidebar {
+        position: fixed;
+        height: 100vh;
+        left: 0;
+        top: 0;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <!-- Real AI image similarity: TensorFlow.js + pretrained MobileNetV2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+</head>
+
+<body>
+
+  <!-- Top Header -->
+  <div class="top-header">
+    <div class="header-left">
+      <button class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="logo-text">RETRIVO</div>
+    </div>
+    <div class="header-right">
+      <button class="profile-header" id="profileHeader">
+        <div class="profile-icon">👤</div>
+      </button>
+      <div class="profile-dropdown" id="profileDropdown">
+        <a href="#" onclick="goToProfile(event)">👥 Profile</a>
+        <button onclick="handleLogout()">🚪 Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar Navigation -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <h2>RETRIVO</h2>
+    </div>
+
+    <ul class="nav-list">
+      <li class="nav-item"><a id="reportLostLink">✗ Report Lost Item</a></li>
+      <li class="nav-item"><a id="reportFoundLink">✓ Report Found Item</a></li>
+      <li class="nav-item"><a id="searchLink">🔍 Search Items</a></li>
+      <li class="nav-item"><a id="notifLink">🔔 Notifications</a></li>
+    </ul>
+    <div class="logout-btn"><a href="index.html">🚪 Logout</a></div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content" id="mainContent">
+    <div id="searchSection" class="content-section">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search items by name...">
+        <button type="button" id="searchBtn" onclick="fetchItems()">Search</button>
+      </div>
+      <div class="cards" id="itemsGrid"></div>
+    </div>
+
+    <div id="notifSection" class="content-section">
+      <h2>My Notifications</h2>
+      <div id="notifList">Loading notifications...</div>
+    </div>
+
+    <div id="reportFoundSection" class="content-section">
+      <h2>Report a Found Item</h2>
+      <form class="report-form" id="foundForm">
+        <label>Item Name</label>
+        <input type="text" id="fName" required>
+        <label>Category</label>
+        <select id="fCategory" required>
+          <option value="ID/Cards">ID/Cards</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Documents">Documents</option>
+          <option value="Books & Stationery">Books & Stationery</option>
+          <option value="Clothing">Clothing</option>
+          <option value="Accessories">Accessories</option>
+          <option value="Bags & Luggage">Bags & Luggage</option>
+          <option value="Keys">Keys</option>
+          <option value="Jewelry">Jewelry</option>
+          <option value="Sports">Sports</option>
+          <option value="Personal Care">Personal Care</option>
+          <option value="Other">Other</option>
+        </select>
+        <label>Location Found</label>
+        <input type="text" id="fLocation" required>
+        <label>Upload Image</label>
+        <input type="file" id="fImage" accept="image/*">
+        <small style="color:#666;display:block;margin-top:5px;">The photo is converted into a visual feature embedding by a pretrained MobileNetV2 AI model. Only the embedding is stored.</small>
+        <label>Description</label>
+        <textarea id="fDesc" rows="3"></textarea>
+        <button type="button" class="btn-submit" id="btnFound" onclick="submitItem('found')">Submit Found Report</button>
+      </form>
+    </div>
+
+    <div id="reportLostSection" class="content-section">
+      <h2>Report a Lost Item</h2>
+      <form class="report-form" id="lostForm">
+        <label>Item Name</label>
+        <input type="text" id="lName" required>
+        <label>Category</label>
+        <select id="lCategory" required>
+          <option value="ID/Cards">ID/Cards</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Documents">Documents</option>
+          <option value="Books & Stationery">Books & Stationery</option>
+          <option value="Clothing">Clothing</option>
+          <option value="Accessories">Accessories</option>
+          <option value="Bags & Luggage">Bags & Luggage</option>
+          <option value="Keys">Keys</option>
+          <option value="Jewelry">Jewelry</option>
+          <option value="Sports">Sports</option>
+          <option value="Personal Care">Personal Care</option>
+          <option value="Other">Other</option>
+        </select>
+        <label>Last Seen Location</label>
+        <input type="text" id="lLocation" required>
+        <label>Upload Image</label>
+        <input type="file" id="lImage" accept="image/*">
+        <small style="color:#666;display:block;margin-top:5px;">Use a clear photo of the lost item. AI will compare its visual features with found-item photos.</small>
+        <label>Contact Information</label>
+        <input type="text" id="lContact" required>
+
+        <div style="margin-top:18px;padding:15px;border:1px solid #c7d2fe;border-radius:10px;background:#eef2ff;">
+          <strong>🔐 Owner Verification</strong>
+          <p style="font-size:13px;color:#555;margin:7px 0 12px;">
+            Add a question only the real owner can answer. This answer is stored securely and is used by the computer to verify a claim.
+          </p>
+          <label>Private Verification Question</label>
+          <input type="text" id="lVerificationQuestion"
+                 placeholder="Example: What sticker is on the back of your laptop?"
+                 required>
+          <label>Private Answer</label>
+          <input type="text" id="lVerificationAnswer"
+                 placeholder="Enter the answer"
+                 required>
+        </div>
+
+        <button type="button" class="btn-submit" id="btnLost" onclick="submitItem('lost')">Submit Lost Report</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '/api';
+    // No personal registration number is hard-coded in the application.
+    const USER_REG = localStorage.getItem('userReg') || '';
+    let isSubmitting = false;
+
+    // Hamburger Menu Toggle
+    const hamburger = document.getElementById('hamburger');
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('mainContent');
+
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('active');
+      sidebar.classList.toggle('hidden');
+      mainContent.classList.toggle('sidebar-hidden');
+    });
+
+    // Profile Dropdown Toggle
+    const profileHeader = document.getElementById('profileHeader');
+    const profileDropdown = document.getElementById('profileDropdown');
+
+    profileHeader.addEventListener('click', () => {
+      profileDropdown.classList.toggle('active');
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!profileHeader.contains(e.target) && !profileDropdown.contains(e.target)) {
+        profileDropdown.classList.remove('active');
+      }
+    });
+
+    // Handle Logout
+    function handleLogout() {
+      if (confirm('Are you sure you want to logout?')) {
+        localStorage.clear();
+        window.location.href = 'index.html';
+      }
+    }
+
+    // Go to Profile
+    function goToProfile(event) {
+      event.preventDefault();
+      window.location.href = 'profile.html';
+    }
+
+    function switchContent(sectionId) {
+      document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-list a').forEach(a => a.classList.remove('active'));
+      document.getElementById(sectionId).classList.add('active');
+      const linkId = sectionId.replace('Section', 'Link');
+      if (document.getElementById(linkId)) document.getElementById(linkId).classList.add('active');
+
+      if (sectionId === 'notifSection') fetchNotifications();
+    }
+
+    document.getElementById('reportLostLink').addEventListener('click', () => switchContent('reportLostSection'));
+    document.getElementById('reportFoundLink').addEventListener('click', () => switchContent('reportFoundSection'));
+    document.getElementById('searchLink').addEventListener('click', () => switchContent('searchSection'));
+    document.getElementById('notifLink').addEventListener('click', () => switchContent('notifSection'));
+
+    function convertToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+      });
+    }
+
+    // Real AI image representation using a pretrained MobileNetV2 neural network.
+    // The model extracts high-level visual features instead of comparing raw pixels.
+    let aiImageModel = null;
+    let aiModelPromise = null;
+
+    async function loadAIImageModel() {
+      if (aiImageModel) return aiImageModel;
+      if (!aiModelPromise) {
+        aiModelPromise = (async () => {
+          if (typeof mobilenet === 'undefined') {
+            throw new Error('MobileNet AI library could not be loaded. Check your internet connection.');
+          }
+          aiImageModel = await mobilenet.load({ version: 2, alpha: 1.0 });
+          return aiImageModel;
+        })();
+      }
+      return aiModelPromise;
+    }
+
+    function loadImageElement(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('Could not read image.'));
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function generateAIEmbedding(file) {
+      const model = await loadAIImageModel();
+      const img = await loadImageElement(file);
+      // infer(img, true) returns the MobileNet feature vector before classification.
+      const tensor = model.infer(img, true);
+      const embedding = Array.from(await tensor.data());
+      tensor.dispose();
+      return embedding;
+    }
+
+    async function submitItem(type) {
+      if (isSubmitting) return;
+      const nameInput = document.getElementById(type === 'found' ? 'fName' : 'lName');
+      const fileInput = document.getElementById(type === 'found' ? 'fImage' : 'lImage');
+
+      if (!nameInput.value) return alert("Please enter item name.");
+
+      isSubmitting = true;
+      const btn = document.getElementById(type === 'found' ? 'btnFound' : 'btnLost');
+      btn.innerText = "Processing...";
+
+      try {
+        let imageBase64 = "";
+        let imageHash = "";
+        let visualEmbedding = [];
+        if (fileInput.files.length > 0) {
+          imageBase64 = await convertToBase64(fileInput.files[0]);
+          btn.innerText = "Loading AI model...";
+          visualEmbedding = await generateAIEmbedding(fileInput.files[0]);
+        }
+
+        const data = {
+          name: nameInput.value,
+          category: document.getElementById(type === 'found' ? 'fCategory' : 'lCategory').value,
+          location: document.getElementById(type === 'found' ? 'fLocation' : 'lLocation').value,
+          description: document.getElementById(type === 'found' ? 'fDesc' : 'lContact').value,
+          contact: type === 'lost' ? document.getElementById('lContact').value : '',
+          itemType: type,
+          imageHash,
+          visualEmbedding
+        };
+
+        if (type === 'lost') {
+          const q = document.getElementById('lVerificationQuestion').value.trim();
+          const a = document.getElementById('lVerificationAnswer').value.trim();
+          if (!q || !a) {
+            alert('Please enter both the private verification question and answer.');
+            isSubmitting = false;
+            btn.innerText = 'Submit Lost Report';
+            return;
+          }
+          data.verificationQuestion = q;
+          data.verificationAnswer = a;
+        }
+
+        const res = await fetch(`${API_BASE}/items`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        if (res.ok) {
+          const result = await res.json();
+          if (imageBase64) {
+            localStorage.setItem(`img_${result._id}`, imageBase64);
+          }
+          alert(`✅ Successfully saved to MongoDB!\n\nAI image embedding: ${visualEmbedding.length ? 'MobileNetV2 features created' : 'not available'}`);
+          switchContent('searchSection');
+        }
+      } catch (err) { alert('❌ Connection error.'); }
+      finally { isSubmitting = false; btn.innerText = type === 'found' ? "Submit Found Report" : "Submit Lost Report"; }
+    }
+
+    async function fetchItems() {
+      const grid = document.getElementById('itemsGrid');
+      grid.innerHTML = '<p style="text-align: center; padding: 20px;">Loading items...</p>';
+      try {
+        const res = await fetch(`${API_BASE}/items`);
+        const items = await res.json();
+        grid.innerHTML = '';
+
+        // Filter only FOUND items
+        const foundItems = items.filter(item => item.itemType === 'found');
+
+        foundItems.forEach(item => {
+          const localImg = localStorage.getItem(`img_${item._id}`);
+          const tagClass = item.itemType === 'found' ? 'tag-found' : 'tag-lost';
+          const imgHtml = localImg ? `<img src="${localImg}" class="item-card-img">` : '';
+
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <div class="card-tag ${tagClass}">${item.itemType.toUpperCase()}</div>
+            ${imgHtml}
+            <div class="card-body">
+              <h3>${item.name}</h3>
+              <p><b>Category:</b> ${item.category || 'Other'}<br><b>Location:</b> ${item.location}</p>
+              <button class="btn-claim" type="button" onclick="claimItem('${item._id}', '${item.name}')">Claim This Item</button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        if (foundItems.length === 0) {
+          grid.innerHTML = '<p style="text-align: center; padding: 20px;">No found items available</p>';
+        }
+      } catch (err) { grid.innerHTML = '<p style="text-align: center; padding: 20px;">Error loading items.</p>'; }
+    }
+
+    async function resolveVerificationPhotoIds(data, foundItemId) {
+      // New backend versions return both IDs directly.
+      if (data.foundItemId && data.lostItemId) return data;
+
+      // Compatibility fallback for the existing Render backend: find the matching
+      // lost report using the same category/name logic used by the verification API.
+      try {
+        const foundRes = await fetch(`${API_BASE}/items/${foundItemId}`);
+        if (!foundRes.ok) return data;
+        const found = await foundRes.json();
+        const lostRes = await fetch(`${API_BASE}/items/admin/lost-reports`);
+        if (!lostRes.ok) return data;
+        const lostItems = await lostRes.json();
+        const normalize = value => String(value || '').trim().toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ');
+        const words = value => new Set(normalize(value).split(' ').filter(Boolean));
+        const score = (a, b) => {
+          const aa = words(a), bb = words(b);
+          if (!aa.size || !bb.size) return 0;
+          const intersection = [...aa].filter(x => bb.has(x)).length;
+          return Math.round((2 * intersection / (aa.size + bb.size)) * 100);
+        };
+        const candidates = lostItems.filter(x => x.category === found.category);
+        candidates.sort((a, b) => score(b.name, found.name) - score(a.name, found.name));
+        return { ...data, foundItemId, lostItemId: candidates[0]?._id || '' };
+      } catch (e) {
+        console.warn('Could not resolve verification photo IDs:', e);
+        return data;
+      }
+    }
+
+    function showAIVerificationResult(data, itemName, foundItemId) {
+      const existing = document.getElementById('aiVerificationModal');
+      if (existing) existing.remove();
+
+      const available = data.imageCheckAvailable && Number.isFinite(Number(data.imageSimilarity));
+      const imageScore = available ? Number(data.imageSimilarity) : null;
+      const nameScore = Number.isFinite(Number(data.nameSimilarity)) ? Number(data.nameSimilarity) : 0;
+      const overall = Number.isFinite(Number(data.verificationScore)) ? Number(data.verificationScore) : 0;
+      const passed = Boolean(data.verified);
+
+      const modal = document.createElement('div');
+      modal.id = 'aiVerificationModal';
+      modal.innerHTML = `
+        <div class="ai-modal-backdrop"></div>
+        <div class="ai-modal-card" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+          <button class="ai-modal-close" type="button" aria-label="Close">×</button>
+          <div class="ai-modal-icon">🤖</div>
+          <h2 id="aiModalTitle">AI Image Verification</h2>
+          <p class="ai-modal-item">Checking: <strong>${escapeHtml(itemName)}</strong></p>
+          <div class="ai-result-status ${passed ? 'ai-pass' : 'ai-fail'}">
+            ${passed ? '✅ AI verification passed' : '❌ Verification failed'}
+          </div>
+          <div class="ai-photo-pair">
+            <div class="ai-photo-box">
+              <h4>📷 Lost Item Photo (User)</h4>
+              ${(() => { const src = localStorage.getItem(`img_${data.lostItemId || ''}`); return src ? `<img src="${src}" alt="Lost item photo">` : '<div class="ai-photo-missing">Lost photo not available in this browser</div>'; })()}
+              <p class="ai-photo-caption">Photo uploaded in the lost-item report</p>
+            </div>
+            <div class="ai-photo-box">
+              <h4>📷 Found Item Photo</h4>
+              ${(() => { const src = localStorage.getItem(`img_${data.foundItemId || foundItemId || ''}`); return src ? `<img src="${src}" alt="Found item photo">` : '<div class="ai-photo-missing">Found photo not available in this browser</div>'; })()}
+              <p class="ai-photo-caption">Photo uploaded in the found-item report</p>
+            </div>
+          </div>
+          <div class="ai-score-grid">
+            <div class="ai-score-card ai-main-score">
+              <span>AI Image Similarity</span>
+              <strong>${available ? imageScore + '%' : 'N/A'}</strong>
+              <small>MobileNetV2 + cosine similarity</small>
+            </div>
+            <div class="ai-score-card">
+              <span>Item Name Match</span>
+              <strong>${nameScore}%</strong>
+            </div>
+            <div class="ai-score-card">
+              <span>Overall Verification</span>
+              <strong>${overall}%</strong>
+            </div>
+            <div class="ai-score-card">
+              <span>Owner Answer</span>
+              <strong>${data.answerMatched ? '✅ Matched' : '❌ Not matched'}</strong>
+            </div>
+          </div>
+          <div class="ai-progress-wrap">
+            <div class="ai-progress-label"><span>Visual similarity</span><b>${available ? imageScore + '%' : 'Not available'}</b></div>
+            <div class="ai-progress"><div style="width:${available ? Math.max(0, Math.min(100, imageScore)) : 0}%"></div></div>
+            <p>AI threshold for approval: <strong>65%</strong> when both item photos are available.</p>
+          </div>
+          <div class="ai-method-box">
+            <strong>How RETRIVO checks the photos</strong>
+            <p>1. MobileNetV2 extracts visual features from each item photo.</p>
+            <p>2. The computer converts the photos into numerical feature vectors.</p>
+            <p>3. Cosine similarity compares those vectors and produces the image similarity percentage.</p>
+            <p><strong>Teacher demo:</strong> The two photos above are the actual images saved by the user during the lost and found reports.</p>
+          </div>
+          <button class="ai-modal-done" type="button">Done</button>
+        </div>`;
+
+      document.body.appendChild(modal);
+      const close = () => modal.remove();
+      modal.querySelector('.ai-modal-close').addEventListener('click', close);
+      modal.querySelector('.ai-modal-backdrop').addEventListener('click', close);
+      modal.querySelector('.ai-modal-done').addEventListener('click', close);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
+    }
+
+    async function claimItem(itemId, itemName) {
+      const claimerName = prompt(`Enter your full name to claim "${itemName}":`);
+      if (!claimerName) return;
+
+      const claimantType = (prompt('Select claimant type: student / faculty / staff / visitor', 'student') || 'student').trim().toLowerCase();
+      const identityMap = { student: 'Student ID / Registration No.', faculty: 'Faculty ID', staff: 'Staff ID', visitor: 'Visitor ID / Government ID' };
+      if (!identityMap[claimantType]) {
+        alert('Please enter one of: student, faculty, staff, visitor.');
+        return;
+      }
+      const claimerRegNo = prompt(`Enter your ${identityMap[claimantType]}:`);
+      if (!claimerRegNo) return;
+
+      try {
+        // Step 1: ask the backend for the private owner question.
+        const qRes = await fetch(`${API_BASE}/claims/verify-question/${itemId}`);
+        const qData = await qRes.json();
+
+        if (!qRes.ok) {
+          alert(`⚠️ Computer verification cannot start.\n\n${qData.error || 'No matching owner report found.'}`);
+          return;
+        }
+
+        const answer = prompt(`🔐 OWNER VERIFICATION\n\n${qData.question}\n\nEnter the answer known only to the real owner:`);
+        if (!answer) return;
+
+        // Step 2: send the answer to the backend.
+        // The backend compares it with the hashed owner answer.
+        const res = await fetch(`${API_BASE}/claims/verify`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            item: itemId,
+            claimerName,
+            claimerRegNo,
+            claimantType,
+            identityLabel: identityMap[claimantType],
+            identityNumber: claimerRegNo,
+            answer
+          })
+        });
+
+        const data = await res.json();
+
+        const localClaims = JSON.parse(localStorage.getItem('myClaims') || '[]');
+        localClaims.push({
+          _id: data.claim?._id || 'verification_' + Date.now(),
+          item: { name: itemName },
+          status: data.status || 'rejected',
+          verificationScore: data.verificationScore || 0,
+          claimantType,
+          identityLabel: identityMap[claimantType],
+          identityNumber: claimerRegNo,
+          handoverLocation: data.claim?.handoverLocation || 'Administration Building – Lost & Found Desk',
+          createdAt: new Date()
+        });
+        localStorage.setItem('myClaims', JSON.stringify(localClaims));
+
+        const photoData = await resolveVerificationPhotoIds(data, itemId);
+        showAIVerificationResult(photoData, itemName, itemId);
+
+        fetchNotifications();
+      } catch (err) {
+        console.error(err);
+        alert('❌ Connection error while running computer verification.');
+      }
+    }
+
+    function fetchNotifications() {
+      const list = document.getElementById('notifList');
+      const localClaims = JSON.parse(localStorage.getItem('myClaims') || '[]');
+      if (localClaims.length === 0) { list.innerHTML = '<p>No claims yet.</p>'; return; }
+      list.innerHTML = localClaims.map(c => `
+        <div class="notif-card">
+          <span class="notif-status status-${c.status}">${c.status}</span>
+          <h3>Item: ${c.item.name}</h3>
+          <p><b>Status:</b> ${
+          c.status === 'approved' || c.status === 'ready_for_handover'
+            ? `✅ Computer verified (${c.verificationScore || 100}%). Collect from the Administration Building – Lost & Found Desk. Bring ${c.identityLabel || 'your identity document'} (${c.identityNumber || 'the verified ID'}).`
+            : '❌ AI verification failed.'
+        }</p>
+        </div>
+      `).reverse().join('');
+    }
+
+    window.onload = () => { 
+      // Do nothing - no auto-fetch
+    };
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RETRIVO - Login</title>
+  <style>
+    body{margin:0;font-family:'Poppins',sans-serif;background:url('srm.png') no-repeat center center/cover;height:100vh;display:flex;justify-content:center;align-items:center;position:relative}
+    body::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:1}
+    .container{position:relative;z-index:2;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);padding:35px 30px;border-radius:16px;width:400px;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center}
+    .logo{width:70px;height:70px;margin:0 auto 10px}.logo svg{width:70px;height:70px}
+    h1{color:#1e3a8a;font-size:22px;margin-bottom:6px}h2{color:#333;font-size:16px;margin-bottom:22px;font-weight:normal}
+    .info{font-size:14px;color:#555;line-height:1.5;margin-bottom:20px}
+    label{display:block;margin-bottom:6px;font-size:13px;color:#333;text-align:left;font-weight:600}
+    input{width:100%;padding:12px;margin-bottom:16px;border-radius:8px;border:1px solid #bbb;font-size:14px;outline:none;box-sizing:border-box}
+    input:focus{border-color:#1d4ed8;box-shadow:0 0 0 2px rgba(29,78,216,.1)}
+    .btn{width:100%;padding:12px;background:#1d4ed8;color:white;border:none;border-radius:8px;font-size:15px;cursor:pointer;margin-bottom:12px;box-sizing:border-box}.btn:hover{background:#0f3bb6}.btn:disabled{background:#9ca3af;cursor:not-allowed}
+    .signup{font-size:13px;color:#555;margin-top:8px}.signup a{color:#1d4ed8;text-decoration:none;font-weight:bold}
+    .error{display:none;color:#b91c1c;background:#fee2e2;border:1px solid #fecaca;padding:9px;border-radius:8px;font-size:13px;margin-bottom:14px;text-align:left}
+    .required{color:#dc2626}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><path d="M32 4L8 12V28C8 44 18 54 32 60C46 54 56 44 56 28V12L32 4Z" fill="#1d4ed8"/><circle cx="32" cy="32" r="10" fill="white"/><path d="M38 38L46 46" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round"/></svg></div>
+    <h1>Welcome to RETRIVO</h1>
+    <h2>College Lost & Found System</h2>
+    <div class="info">Login is required to use RETRIVO. Enter your registered phone number and password.</div>
+
+    <div id="errorBox" class="error"></div>
+    <form id="loginForm">
+      <label for="mobile">Phone Number <span class="required">*</span></label>
+      <input type="tel" id="mobile" placeholder="Enter registered phone number" maxlength="15" autocomplete="tel" required>
+      <label for="password">Password <span class="required">*</span></label>
+      <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required>
+      <button type="submit" class="btn" id="loginBtn">Login</button>
+    </form>
+
+    <div class="signup">Don't have an account? <a href="signup.html">Create Account</a></div>
+  </div>
+
+  <script>
+    const API_BASE_URL = '/api/auth';
+    const form = document.getElementById('loginForm');
+    const loginBtn = document.getElementById('loginBtn');
+    const errorBox = document.getElementById('errorBox');
+
+    function showError(message) { errorBox.textContent = message; errorBox.style.display = 'block'; }
+    function validPhone(phone) { return /^[0-9+()\-\s]{10,15}$/.test(phone); }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.style.display = 'none';
+      const mobile = document.getElementById('mobile').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!mobile || !password) return showError('Phone number and password are mandatory.');
+      if (!validPhone(mobile)) return showError('Please enter a valid phone number.');
+      if (password.length < 6) return showError('Password must be at least 6 characters.');
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Logging in...';
+      try {
+        const response = await fetch(`${API_BASE_URL}/login`, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({ mobile, password })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Invalid phone number or password.');
+
+        localStorage.setItem('userName', data.user.name || 'RETRIVO User');
+        localStorage.setItem('userMobile', data.user.mobile || mobile);
+        localStorage.setItem('userEmail', data.user.email || '');
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('guestMode', 'false');
+        localStorage.setItem('userId', data.user.id || '');
+        window.location.href = 'dashboard.html';
+      } catch (err) {
+        showError(err.message || 'Unable to login. Please try again.');
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Login';
+      }
+    });
+  </script>
+</body>
+</html>
